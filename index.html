@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <title>קניות משלט</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://api.github.com; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#E2664B">
 <link rel="icon" href="icon.svg">
@@ -79,6 +80,22 @@ body.shop header{position:sticky;top:0;z-index:2;padding-bottom:14px}
 .r:focus-visible{outline-offset:-3px}
 #end{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1px solid var(--line);padding:10px max(14px,calc(50vw - 380px)) max(12px,env(safe-area-inset-bottom))}
 #end button{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:var(--onacc);font-weight:500}
+#all{width:100%;min-height:48px;margin-top:14px;border:2px dashed var(--acc);border-radius:12px;background:none;color:var(--acc);font-weight:500}
+body.shop #all{display:none}
+dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:20px;background:var(--bg);color:var(--ink)}
+dialog::backdrop{background:#0009}
+dialog h2{margin:0 0 4px;font-size:22px}
+dialog p,dialog ol{margin:8px 0;font-size:15px}dialog ol{padding-inline-start:20px}dialog a{color:var(--acc)}
+dialog form{display:block}
+dialog li{display:list-item;min-height:0;margin:6px 0;background:none;border:0;border-radius:0;overflow:visible}
+dialog label{display:block;margin-top:12px;font-weight:500}
+dialog input,dialog select{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
+dialog .e{color:light-dark(#C23B3B,#F17771);font-weight:500;min-height:21px}
+dialog form button{width:100%;min-height:50px;background:var(--acc);color:var(--onacc)}
+dialog form button:disabled{opacity:.5}
+dialog .b{display:flex;gap:8px;margin-top:8px}
+dialog .b button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.w{display:flex;gap:12px;align-items:center}
 </style>
 </head>
 <body>
@@ -88,6 +105,7 @@ body.shop header{position:sticky;top:0;z-index:2;padding-bottom:14px}
 <div id="chips"></div>
 </div>
 <main>
+<button id="all" hidden>+ הוספת מוצר לכולם</button>
 <div id="list"></div>
 <div id="shop" hidden></div>
 <div id="tools"><button id="clear">ניקוי הסימונים</button><button id="edit">עריכת הרשימה</button></div>
@@ -98,13 +116,50 @@ body.shop header{position:sticky;top:0;z-index:2;padding-bottom:14px}
 <div class="go"><a id="wa" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button id="copy">העתקה</button></div>
 </footer>
 <div id="end" hidden><button id="done">סיימתי לקנות</button></div>
+<dialog id="dAdd" aria-labelledby="dAddT">
+<div class="w"><span class="i" id="aIcon"></span><h2 id="dAddT">הוספת מוצר לכולם</h2></div>
+<form id="fAdd">
+<label>שם המוצר<input id="aName" maxlength="60" autocomplete="off" required></label>
+<label>הערה קטנה (לא חובה)<input id="aNote" maxlength="60" autocomplete="off"></label>
+<label>קטגוריה<select id="aCat" required></select></label>
+<label id="aNewL" hidden>שם הקטגוריה החדשה<input id="aNew" maxlength="40" autocomplete="off"></label>
+<p class="e" id="aErr" role="alert"></p>
+<button id="aGo">הוספה לכולם</button>
+</form>
+<div class="b"><button id="aClose">סגירה</button><button id="aOff">ניתוק הטלפון הזה</button></div>
+</dialog>
+<dialog id="dKey" aria-labelledby="dKeyT">
+<h2 id="dKeyT">חיבור הטלפון לניהול</h2>
+<p>פעם אחת בלבד. רק מי שיש לו מפתח של בעל המאגר יכול להתחבר.</p>
+<ol>
+<li>פותחים את <a href="https://github.com/settings/personal-access-tokens/new?name=mishlat&amp;target_name=zachi120&amp;expires_in=365&amp;contents=write" target="_blank" rel="noopener">יצירת מפתח ב-GitHub</a>.</li>
+<li>ב-Repository access בוחרים Only select repositories ואז mishlat.</li>
+<li>ב-Permissions מוודאים ש-Contents מוגדר Read and write.</li>
+<li>לוחצים Generate token, מעתיקים ומדביקים כאן.</li>
+</ol>
+<form id="fKey">
+<input hidden name="username" autocomplete="username" value="mishlat">
+<label>המפתח<input id="kKey" type="password" autocomplete="current-password" dir="ltr" required></label>
+<p class="e" id="kErr" role="alert"></p>
+<button id="kGo">חיבור</button>
+</form>
+<div class="b"><button id="kClose">סגירה</button></div>
+</dialog>
 <script src="icons.js"></script>
 <script src="products.js"></script>
+<script src="categories.js"></script>
+<script src="admin.js"></script>
 <script>
 {
 const MINE="הוספתי",KEY="mishlat-v1",$=i=>document.getElementById(i);
 let s={need:{},added:[],gone:[]},editing=false,back=null,only=false;
 try{const o=JSON.parse(localStorage.getItem(KEY));if(o&&o.need&&o.added&&o.gone)s=o}catch{}
+// מוצר שהוספתי לכולם מופיע אצלי מיד, עד שהאתר מתעדכן
+s.fresh=(s.fresh||[]).filter(([g,n,t])=>!Object.values(PRODUCTS).flat().includes(n)&&Date.now()-t<864e5);
+for(const [g,n] of s.fresh)(PRODUCTS[g]??=[]).push(n);
+// מוצר שהוספתי רק אצלי ובינתיים נכנס לרשימה הקבועה
+for(const y of [...s.added]){const n=Object.values(PRODUCTS).flat().find(x=>x.split("|")[0]===y.split("|")[0]);
+  if(n){s.added=s.added.filter(x=>x!==y);if(s.need[y]){const q=s.need[y];delete s.need[y];s.need[n]=s.need[n]||q}}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(s))}catch{}};
 const keep=()=>{back=JSON.stringify(s)};
 const name=n=>n.replace("|",", ");
@@ -115,9 +170,9 @@ const el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.ap
 const marked=()=>groups().map(([g,a])=>[g,a.filter(n=>s.need[n])]).filter(x=>x[1].length);
 const text=()=>"קניות משלט:\n"+marked().map(([g,a])=>"\n*"+g+"*\n"+a.map(n=>"- "+name(n)+(s.need[n]>1?" ×"+s.need[n]:"")).join("\n")).join("\n")+(location.protocol.startsWith("http")?"\n\nבסופר? פותחים ומסמנים מה כבר בעגלה:\n"+location.origin+location.pathname+"#s="+code():"");
 // קישור לרשימת הסופר: מזהה קצר לכל מוצר קבוע, ושם מלא למוצר שהוסיפו
-const stock=Object.values(PRODUCTS).flat();
+let stock=Object.values(PRODUCTS).flat();
 const id=n=>{let h=0;for(const c of n.split("|")[0])h=(h*31+c.charCodeAt(0))>>>0;return h.toString(36)};
-const code=()=>marked().flatMap(g=>g[1]).map(n=>(stock.includes(n)?id(n):"-"+encodeURIComponent(n).replace(/[!'()*~]/g,c=>"%"+c.charCodeAt(0).toString(16)))+(s.need[n]>1?":"+s.need[n]:"")).join(",");
+const code=()=>marked().flatMap(g=>g[1]).map(n=>(stock.includes(n)&&!s.fresh.some(f=>f[1]===n)?id(n):"-"+encodeURIComponent(n).replace(/[!'()*~]/g,c=>"%"+c.charCodeAt(0).toString(16)))+(s.need[n]>1?":"+s.need[n]:"")).join(",");
 const decode=c=>c.split(",").map(x=>{try{const [a,q]=x.split(":"),n=a[0]==="-"?decodeURIComponent(a.slice(1)).trim().slice(0,60):stock.find(y=>id(y)===a);
   return n&&[n,Math.min(99,Math.max(1,parseInt(q)||1))]}catch{}});
 function bar(note){
@@ -199,8 +254,45 @@ $("done").onclick=()=>{const {items,got}=s.trip,left=items.filter(i=>!got.includ
 function link(){const m=location.hash.match(/^#s=(.+)/);if(!m)return false;
   const all=decode(m[1]),items=all.filter(Boolean);if(!items.length)return false;
   trip(m[1],[...new Map(items)],all.length-items.length);return true}
-addEventListener("hashchange",link);
+// הוספה לכולם (admin.js)
+let last=null;
+const manage=()=>{$("all").hidden=!Admin.on()};
+const guess=()=>{const g=categoryFor($("aName").value.trim()),o=$("aCat");
+  if(g&&![...o.options].some(x=>x.value===g))o.add(new Option(g+" (חדשה)",g),o.options[1]);
+  if(!o.dataset.mine)o.value=g;$("aIcon").innerHTML=iconFor($("aName").value);newCat()};
+const newCat=()=>{const on=$("aCat").value==="+";$("aNewL").hidden=!on;$("aNew").required=on};
+$("all").onclick=()=>{const o=$("aCat");o.replaceChildren(new Option("בחירת קטגוריה",""),...Object.keys(PRODUCTS).map(g=>new Option(g,g)),new Option("קטגוריה חדשה…","+"));
+  delete o.dataset.mine;$("fAdd").reset();$("aName").value=$("new").value.trim();$("aErr").textContent="";guess();$("dAdd").showModal();$("aName").focus()};
+$("aName").oninput=guess;
+$("aCat").onchange=()=>{$("aCat").dataset.mine=1;newCat()};
+const clean=v=>v.replace(/[|\s]+/g," ").trim();
+$("fAdd").onsubmit=async e=>{e.preventDefault();const a=clean($("aName").value),d=clean($("aNote").value),g=$("aCat").value==="+"?clean($("aNew").value):$("aCat").value;
+  if(!a||!g||g===MINE)return $("aErr").textContent="צריך למלא שם וקטגוריה";
+  const n=d?a+"|"+d:a;$("aGo").disabled=true;$("aErr").textContent="";$("aGo").textContent="שומר…";
+  try{await Admin.add(g,n);
+    (PRODUCTS[g]??=[]).push(n);stock=Object.values(PRODUCTS).flat();s.fresh.push([g,n,Date.now()]);
+    s.gone=s.gone.filter(y=>y!==n);for(const y of s.added.filter(y=>y.split("|")[0]===a)){s.added=s.added.filter(x=>x!==y);if(s.need[y]){const q=s.need[y];delete s.need[y];s.need[n]=q}}
+    save();$("new").value="";only=false;last=[g,n];$("dAdd").close();back=null;draw(a+" נוסף לכולם ב"+g);$("undo").hidden=false;
+    [...document.querySelectorAll("#list li")].find(l=>l.dataset.n===n)?.scrollIntoView({block:"center"});
+  }catch(x){$("aErr").textContent=x.message}
+  $("aGo").disabled=false;$("aGo").textContent="הוספה לכולם"};
+const undo=$("undo").onclick;
+$("undo").onclick=async()=>{if(back||!last)return undo();const [g,n]=last;$("undo").disabled=true;$("say").textContent="מבטל…";
+  try{await Admin.remove(g,n);last=null;PRODUCTS[g]=PRODUCTS[g].filter(y=>y!==n);if(!PRODUCTS[g].length)delete PRODUCTS[g];
+    stock=Object.values(PRODUCTS).flat();s.fresh=s.fresh.filter(f=>f[1]!==n);delete s.need[n];save();draw("ההוספה לכולם בוטלה")}
+  catch(x){bar(x.message);$("undo").hidden=false}
+  $("undo").disabled=false};
+$("aClose").onclick=()=>$("dAdd").close();
+$("aOff").onclick=()=>{Admin.disconnect();$("dAdd").close();manage();bar("הטלפון נותק מהניהול")};
+$("kClose").onclick=()=>$("dKey").close();
+$("fKey").onsubmit=async e=>{e.preventDefault();$("kGo").disabled=true;$("kErr").textContent="";
+  try{await Admin.connect($("kKey").value.trim());$("kKey").value="";$("dKey").close();manage();bar("הטלפון מחובר. אפשר להוסיף לכולם")}
+  catch(x){$("kErr").textContent=x.message}$("kGo").disabled=false};
+function admin(){if(location.hash!=="#admin")return;history.replaceState(null,"",location.pathname+location.search);if(Admin.on())$("all").click();else $("dKey").showModal()}
+manage();
+addEventListener("hashchange",()=>{link();admin()});
 if(!link())s.open&&s.trip?enter(true):draw(); // רענון באמצע קנייה חוזר לאותו מקום
+admin();
 }
 </script>
 </body>
