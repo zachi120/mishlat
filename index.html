@@ -83,7 +83,7 @@ body.shop header{position:sticky;top:0;z-index:2;padding-bottom:14px}
 #end button{width:100%;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:var(--onacc);font-weight:500}
 #all{width:100%;min-height:48px;margin-top:14px;border:2px dashed var(--acc);border-radius:12px;background:none;color:var(--acc);font-weight:500}
 body.shop #all{display:none}
-dialog{width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto;border:0;border-radius:18px;padding:20px;background:var(--bg);color:var(--ink)}
+dialog{width:min(440px,calc(100vw - 24px));max-height:calc(var(--vh,100dvh) - 76px);margin:calc(var(--vt,0px) + 12px) auto auto;overflow:auto;border:0;border-radius:18px;padding:14px 16px 0;background:var(--bg);color:var(--ink)}
 dialog::backdrop{background:#0009}
 dialog h2{margin:0 0 4px;font-size:22px}
 dialog p,dialog ol{margin:8px 0;font-size:15px}dialog ol{padding-inline-start:20px}dialog a{color:var(--acc)}
@@ -91,17 +91,21 @@ dialog form{display:block}
 dialog li{display:list-item;min-height:0;margin:6px 0;background:none;border:0;border-radius:0;overflow:visible}
 dialog label{display:block;margin-top:12px;font-weight:500}
 dialog input,dialog select,dialog textarea{display:block;width:100%;min-height:48px;margin-top:4px;padding:0 12px;border:1px solid var(--mute);border-radius:10px;background:var(--bg);color:var(--ink);font:inherit;font-size:16px}
-dialog .e{color:light-dark(#C23B3B,#F17771);font-weight:500;min-height:21px}
+dialog .e{color:light-dark(#C23B3B,#F17771);font-weight:500}dialog .e:empty{display:none}
 dialog form button{width:100%;min-height:50px;background:var(--acc);color:var(--onacc)}
 dialog form button:disabled{opacity:.5}
-dialog .b{display:flex;gap:8px;margin-top:8px}
-dialog .b button{flex:1;min-height:46px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
-dialog textarea{height:130px;padding:10px 12px;resize:vertical}
-.w{display:flex;gap:12px;align-items:center}
+dialog .b{display:flex;gap:8px}
+dialog textarea{height:48px;max-height:132px;padding:11px 12px;resize:none}
+.dh{display:flex;align-items:center;gap:10px}.dh h2{flex:1;margin:0;font-size:19px}
+.dh button{flex:none;width:44px;height:44px;margin-inline-end:-8px;border:0;border-radius:50%;background:none;font-size:20px}
+.dh .i{width:40px;height:40px}.dh .i svg{width:28px;height:28px}
+dialog label{margin-top:8px;font-size:15px}
+dialog #aHint{margin:6px 0 10px;font-size:14px;color:var(--mute)}
+.ft{position:sticky;bottom:0;background:var(--bg);padding:10px 0 14px}
 .m{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .m .i{width:40px;height:40px}.m .i svg{width:28px;height:28px}
 .m>div{flex:1;overflow-wrap:anywhere}.m small{color:var(--mute)}.m select,.m input{min-height:44px}
-dialog .b .del{border-color:var(--bad);color:light-dark(#C23B3B,#F17771)}
+dialog .b .del{width:auto;flex:none;border:1px solid var(--bad);background:none;color:light-dark(#C23B3B,#F17771)}
 </style>
 </head>
 <body>
@@ -123,26 +127,24 @@ dialog .b .del{border-color:var(--bad);color:light-dark(#C23B3B,#F17771)}
 </footer>
 <div id="end" hidden><button id="done">סיימתי לקנות</button></div>
 <dialog id="dAdd" aria-labelledby="dAddT">
-<h2 id="dAddT">הוספת מוצרים לכולם</h2>
+<div class="dh"><h2 id="dAddT">הוספה לכולם</h2><button id="aClose" aria-label="סגירה">✕</button></div>
 <form id="fAdd">
-<label>מוצר בכל שורה<textarea id="aText" maxlength="4000" aria-describedby="aHint"></textarea></label>
-<p id="aHint">אפשר להדביק רשימה שלמה. הערה כותבים בסוגריים: תירס (קופסאות קטנות)</p>
+<textarea id="aText" rows="1" maxlength="4000" aria-label="שמות המוצרים, אחד בכל שורה" aria-describedby="aHint" placeholder="שם המוצר"></textarea>
+<p id="aHint">כמה מוצרים? כל אחד בשורה. הערה בסוגריים.</p>
 <div id="aRows"></div>
-<p class="e" id="aErr" role="alert"></p>
-<button id="aGo">הוספה לכולם</button>
+<div class="ft"><p class="e" id="aErr" role="alert"></p>
+<button id="aGo">הוספה לכולם</button></div>
 </form>
-<div class="b"><button id="aClose">סגירה</button></div>
 </dialog>
 <dialog id="dEdit" aria-labelledby="dEditT">
-<div class="w"><span class="i" id="eIcon"></span><h2 id="dEditT">עריכה לכולם</h2></div>
+<div class="dh"><span class="i" id="eIcon"></span><h2 id="dEditT">עריכה לכולם</h2><button id="eClose" aria-label="סגירה">✕</button></div>
 <form id="fEdit">
 <label>שם המוצר<input id="eName" maxlength="60" autocomplete="off" required></label>
 <label>הערה קטנה (לא חובה)<input id="eNote" maxlength="60" autocomplete="off"></label>
 <label for="eCat">קטגוריה</label><div id="eCatBox"></div>
-<p class="e" id="eErr" role="alert"></p>
-<button id="eGo">שמירה לכולם</button>
+<div class="ft"><p class="e" id="eErr" role="alert"></p>
+<div class="b"><button id="eGo">שמירה לכולם</button><button type="button" id="eDel" class="del">מחיקה</button></div></div>
 </form>
-<div class="b"><button id="eDel" class="del">מחיקה לכולם</button><button id="eClose">סגירה</button></div>
 </dialog>
 <script src="icons.js"></script>
 <script src="products.js"></script>
@@ -293,8 +295,12 @@ function preview(){const old=rows;rows=new Map();
     const pick=dup?null:was?.pick?.touched?was.pick:picker(categoryFor(a),"קטגוריה עבור "+a);
     rows.set(a,{n,pick,el:el("div",{className:"m"},pic,el("div",{},el("b",{textContent:name(n)}),dup?el("div",{},el("small",{textContent:"כבר ברשימה, תחת "+groupOf(dup)})):pick))})}
   $("aRows").replaceChildren(...[...rows.values()].map(x=>x.el))}
-$("aText").oninput=preview;
-$("all").onclick=()=>{rows=new Map();$("aText").value=$("new").value.trim();$("aErr").textContent="";preview();$("dAdd").showModal();$("aText").focus()};
+const grow=()=>{const t=$("aText");t.style.height="";t.style.height=t.scrollHeight+2+"px"};
+$("aText").oninput=()=>{grow();preview()};
+// החלון נשאר בחלק הגלוי של המסך, מעל המקלדת ומעל הכתובת של Safari
+const view=()=>{const v=visualViewport,d=document.documentElement.style;d.setProperty("--vh",v.height+"px");d.setProperty("--vt",v.offsetTop+"px")};
+if(window.visualViewport){visualViewport.addEventListener("resize",view);visualViewport.addEventListener("scroll",view);view()}
+$("all").onclick=()=>{rows=new Map();$("aText").value=$("new").value.trim();$("aErr").textContent="";preview();$("dAdd").showModal();grow();$("aText").focus()};
 $("aClose").onclick=()=>$("dAdd").close();
 $("fAdd").onsubmit=async e=>{e.preventDefault();
   const items=[...rows.values()].filter(x=>x.pick).map(x=>[x.pick.get(),x.n]);
