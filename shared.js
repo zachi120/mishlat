@@ -1,6 +1,6 @@
 // הרשימה הקבועה נמצאת בגיליון Google (הקוד שלו: sheet/Code.gs), וכל מי שפותח את הדף יכול לערוך אותה.
 // כאן שמים את הקישור שמתקבל מ-Deploy ב-Apps Script. הוא מסתיים ב-/exec
-const SHEET_URL = "";
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbzL5abOKaeFsmeH1y_lZfWSZZEzrXJhxCdrPxWaXNHEk8H36LdsR1cA0g_s9_buufYm/exec";
 const Shared = (() => {
   const CACHE = "mishlat-list";
   let ver = 0;
